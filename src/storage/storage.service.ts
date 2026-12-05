@@ -1,6 +1,6 @@
 import { detectProjectFileType } from './project-file-type';
 import { DeleteObjectsCommand, HeadBucketCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { BadGatewayException, BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'crypto';
 import { detectFileType } from './file-type';
@@ -89,7 +89,8 @@ export class StorageService {
       if (!key) throw new BadRequestException(`Not a file from this storage: ${url}`);
       return key;
     });
-    await this.client.send(new DeleteObjectsCommand({ Bucket: this.bucket, Delete: { Objects: keys.map((Key) => ({ Key })), Quiet: true } }));
+    const result = await this.client.send(new DeleteObjectsCommand({ Bucket: this.bucket, Delete: { Objects: keys.map((Key) => ({ Key })), Quiet: true } }));
+    if (result.Errors?.length) throw new BadGatewayException('Some files could not be deleted. Please retry.');
     return keys;
   }
 

@@ -1,3 +1,5 @@
+import { ConfigService } from '@nestjs/config';
+import { credentialVersion } from '../passwords';
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
@@ -12,6 +14,7 @@ export interface AuthUser {
   id: string;
   email: string;
   role: AdminRole;
+  credentialVersion?: string;
 }
 
 export interface AuthRequest extends Request {
@@ -29,6 +32,7 @@ export class JwtAuthGuard implements CanActivate {
     private readonly jwt: JwtService,
     private readonly reflector: Reflector,
     private readonly db: DataSource,
+    private readonly config: ConfigService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -60,8 +64,11 @@ export class JwtAuthGuard implements CanActivate {
       throw new UnauthorizedException(expired ? 'Session expired. Please log in again.' : 'Invalid authentication token.');
     }
 
-    const admin = await this.db.getRepository(Admin).findOne({ where: { id: payload.id }, select: { id: true, email: true, role: true } });
+    const admin = await this.db.getRepository(Admin).findOne({ where: { id: payload.id }, select: { id: true, email: true, role: true, password: true } });
     if (!admin) throw new UnauthorizedException('Account no longer exists. Please log in again.');
+    if (payload.credentialVersion !== credentialVersion(admin.password, this.config.getOrThrow<string>('JWT_SECRET'))) {
+      throw new UnauthorizedException('Your password changed. Please log in again.');
+    }
     request.user = { id: admin.id, email: admin.email, role: admin.role };
     return true;
   }

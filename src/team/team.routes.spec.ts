@@ -6,6 +6,7 @@ import { Test } from '@nestjs/testing';
 import { randomUUID } from 'crypto';
 import { DataSource } from 'typeorm';
 import { Admin, AdminRole } from '../admins/entities/admin.entity';
+import { credentialVersion } from '../common/passwords';
 import { ENTITIES } from '../database/entities';
 import { MailService } from '../mail/mail.service';
 import { StorageService } from '../storage/storage.service';
@@ -17,7 +18,7 @@ describe('team publication and admin routes', () => {
   let token: string;
   let members: TeamMember[];
   let fetchSpy: jest.SpyInstance;
-  const admin = { id: randomUUID(), email: 'staff@example.com', role: AdminRole.ADMIN };
+  const admin = { id: randomUUID(), email: 'staff@example.com', role: AdminRole.ADMIN, password: 'team-test-password-hash' };
   const publicId = randomUUID(), hiddenId = randomUUID();
   const originalFetch = global.fetch;
   const storage = { upload: jest.fn(() => Promise.resolve([{ url: 'https://media.example.com/portrait.png' }])) };
@@ -71,7 +72,7 @@ describe('team publication and admin routes', () => {
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
     await app.listen(0, '127.0.0.1');
     base = await app.getUrl();
-    token = await app.get(JwtService).signAsync(admin);
+    token = await app.get(JwtService).signAsync({ id: admin.id, email: admin.email, role: admin.role, credentialVersion: credentialVersion(admin.password, process.env.JWT_SECRET!) });
   });
   afterAll(async () => { await app?.close(); fetchSpy?.mockRestore(); });
   beforeEach(() => {

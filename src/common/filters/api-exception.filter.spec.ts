@@ -94,6 +94,14 @@ describe('ApiExceptionFilter', () => {
     expect(logError).not.toHaveBeenCalled();
   });
 
+  it('reports missing required database values as a validation failure', () => {
+    const error = new QueryFailedError('INSERT INTO invoices', [], Object.assign(new Error('null value'), { code: '23502' }));
+    const response = catchError(error);
+    expect(response.status).toHaveBeenCalledWith(400);
+    expect(JSON.stringify(response.json.mock.calls[0][0])).not.toContain('INSERT');
+    expect(logError).not.toHaveBeenCalled();
+  });
+
   it('preserves validation errors without logging server errors', () => {
     const response = catchError(new BadRequestException(['Invalid value']));
 

@@ -1,4 +1,4 @@
-﻿import { BadRequestException, Body, Controller, Get, Param, Post, Put, UploadedFiles, UseGuards, UseInterceptors } from '@nestjs/common';
+﻿import { BadRequestException, Body, Controller, Get, Param, Post, Put, Req, UploadedFiles, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -7,6 +7,8 @@ import { Repository } from 'typeorm';
 import { AppUrls } from '../common/app-urls';
 import { ok } from '../common/api-response';
 import { CurrentUser, Public } from '../common/decorators/auth.decorators';
+import { ProjectsService } from './projects.service';
+import type { AuthRequest } from '../common/guards/jwt-auth.guard';
 import { AuthUser } from '../common/guards/jwt-auth.guard';
 import { StorageService } from '../storage/storage.service';
 import { SaveProjectMediaDto } from './dto/project-media.dto';
@@ -20,12 +22,16 @@ export class ProjectMediaController {
     private readonly config: ConfigService,
     private readonly urls: AppUrls,
     private readonly storage: StorageService,
+    private readonly projects: ProjectsService,
   ) {}
 
   @Public()
   @Get('media')
-  async list() {
-    return ok('Project media', await this.media.find({ order: { slug: 'ASC' } }));
+  async list(@Req() request: Partial<AuthRequest>) {
+    const entries = await this.media.find({ order: { slug: 'ASC' } });
+    if (request.user) return ok('Project media', entries);
+    const hidden = new Set((await this.projects.publication()).hiddenSlugs);
+    return ok('Project media', entries.filter(entry => !hidden.has(entry.slug)));
   }
 
   @Put('media/:slug')

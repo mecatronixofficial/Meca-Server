@@ -1,6 +1,7 @@
-import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Put, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Put, Query, Req } from '@nestjs/common';
 import { ok } from '../common/api-response';
 import { ListQueryDto } from '../common/pagination';
+import type { AuthRequest } from '../common/guards/jwt-auth.guard';
 import { Public } from '../common/decorators/auth.decorators';
 import { CreateWorkDto, UpdateWorkDto } from './dto/work.dto';
 import { WorksService } from './works.service';
@@ -18,8 +19,8 @@ export class WorksController {
 
   @Public()
   @Get('get')
-  async findAll(@Query() query: ListQueryDto) {
-    return ok('All works fetched successfully.', await this.works.findAll(query));
+  async findAll(@Query() query: ListQueryDto, @Req() request: Partial<AuthRequest>) {
+    return ok('All works fetched successfully.', await this.works.findAll(query, !!request.user));
   }
 
   @Get('get/:id')

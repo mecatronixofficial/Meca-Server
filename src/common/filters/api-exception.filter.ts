@@ -10,6 +10,7 @@ interface ErrorShape {
 
 /** PostgreSQL error codes we translate into client errors instead of 500s. */
 const PG_ERRORS: Record<string, ErrorShape> = {
+  '23502': { status: HttpStatus.BAD_REQUEST, message: 'A required field is missing or null' },
   '23505': { status: HttpStatus.CONFLICT, message: 'A record with the same unique value already exists' },
   '23503': { status: HttpStatus.CONFLICT, message: 'This record is referenced by other records' },
   '23514': { status: HttpStatus.BAD_REQUEST, message: 'A value is outside the allowed range' },

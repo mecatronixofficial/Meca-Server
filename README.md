@@ -25,7 +25,7 @@ npm run start:dev           # http://localhost:5000
 
 Every setting is listed with comments in [.env.example](.env.example). The main groups:
 
-- **PostgreSQL:** set `DATABASE_URL` and `DB_SSL`. For a managed database that uses its own certificate authority (e.g. Aiven), point `DB_SSL_CA` at the provider's `ca.pem` to get verified TLS. Any `sslmode` in the URL is ignored in favour of these settings.
+- **PostgreSQL:** set `DATABASE_URL` and `DB_SSL`. For a managed database that uses its own certificate authority (e.g. Aiven), point `DB_SSL_CA` at the provider's `ca.pem` to get verified TLS. Any `sslmode` in the URL is ignored in favour of these settings. TLS certificate verification is always enabled when `DB_SSL=true`; configure the provider CA before deploying if it is not trusted by the system store. The audit found an existing self-signed certificate chain that requires this setup.
 - **Cloudflare R2:** set `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` and `R2_BUCKET`. `R2_PUBLIC_URL` is the bucket's public domain (an `r2.dev` URL or a custom domain).
 - **Resend:** set `RESEND_API_KEY` and `MAIL_FROM` (an address on a domain verified in Resend). `ADMIN_EMAIL` receives contact-form enquiries. While the key is empty, email is switched off with a warning and nothing else breaks.
 - **URLs:** `API_URL` is this server's public address (used in unsubscribe links). `CLIENT_URL` and `ADMIN_URL` are the website and the admin app. `RESET_PASSWORD_URL` is optional (see [Pages and emails](#pages-and-emails)).
@@ -109,8 +109,8 @@ Each domain module has its own `entities/`, `dto/` (validated with class-validat
 
 ## Deployment
 
-1. `npm ci` (or `bun install --frozen-lockfile`), then `npm run build`.
-2. `npm run migration:run:prod`, then `npm run seed:superadmin:prod`.
+1. Use Bun 1.4 or newer: `bun install --frozen-lockfile`, then `bun run build` (this repository uses bun.lock).
+2. Back up the database, review pending migrations, then run `bun run migration:run:prod`. Run the superadmin seed only when provisioning the first administrator.
 3. `npm start`, with `NODE_ENV=production` and `DB_SYNCHRONIZE=false`.
 
 Production checklist:
@@ -131,10 +131,19 @@ Production checklist:
   Aiven's free tier allow only about 20 connections in total.
 - Run migrations from your machine against the production `DATABASE_URL` after each deploy that adds
   one: `npm run migration:run` (or `migration:run:prod` after a build).
-- Vercel limits request bodies to about 4.5 MB, so large project videos need a host without that limit.
+- Vercel function request bodies default to 4.5 MB. Its opt-in 20 MiB beta still cannot carry the supported 100 MB project videos. Use direct-to-storage uploads or a suitable dedicated upload host; the existing upload ticket does not bypass the function body limit.
 
 ### Reading errors
 
 Database problems are reported to clients without internals: **503** "busy or unreachable, try again"
 for connection and capacity errors (e.g. `53300` too many connections), and **500** "run the database
 migrations" for a missing table or column (`42P01`, `42703`). The server log keeps the full message and code.
+
+### Audit deployment notes (28 November 2026)
+
+- Configure a trusted provider CA using `DB_SSL_CA` when PostgreSQL uses a custom/self-signed chain. `DB_SSL=true` now always verifies certificates. Do not deploy the stricter source until the CA is configured and a verified connection succeeds.
+- Review/apply `EnquiryMessageLength1795840000000` before accepting the public contact form's full message length. It expands `enquiries.message` from 1000 to 5000 characters. The rollback refuses to truncate longer messages. It was not executed by this audit.
+- Password changes revoke old signed sessions; deploying credential binding also requires existing users to sign in again. Admin notification emails no longer contain passwords.
+- Deploy the public publication metadata endpoint before the corresponding website update. Verify anonymous draft/media filtering and cache revalidation on staging.
+- Run Jest with native Node (`node node_modules/jest/bin/jest.js --runInBand`); Bun's Node compatibility was insufficient for this suite on the audited Windows machine. Use isolated `TEST_DATABASE_URL` for the destructive e2e setup, never production.
+- Investigate any Vercel `FUNCTION_INVOCATION_FAILED` using the actual startup logs. The audit observed an outage followed by recovery; the startup cause was not available to the client.

@@ -15,8 +15,9 @@ export class BannersService {
     return this.banners.save(this.banners.create(dto));
   }
 
-  findAll(query: ListQueryDto): Promise<ListResult<Banner>> {
+  findAll(query: ListQueryDto, includeHidden = true): Promise<ListResult<Banner>> {
     const qb = this.banners.createQueryBuilder('b').orderBy('b.position', 'ASC');
+    if (!includeHidden) qb.andWhere('b.is_active = :published', { published: true });
     return paginate(applySearch(qb, ['b.name', 'b.description'], query.search), query);
   }
 

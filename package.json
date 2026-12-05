@@ -29,12 +29,12 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.920.0",
-    "@nestjs/common": "^11.1.6",
+    "@nestjs/common": "^11.2.12",
     "@nestjs/config": "^4.0.2",
-    "@nestjs/core": "^11.1.6",
+    "@nestjs/core": "^11.2.12",
     "@nestjs/jwt": "^11.0.1",
-    "@nestjs/platform-express": "^11.1.6",
-    "@nestjs/swagger": "^11.2.0",
+    "@nestjs/platform-express": "^11.2.12",
+    "@nestjs/swagger": "^11.4.8",
     "@nestjs/throttler": "^6.5.0",
     "@nestjs/typeorm": "^11.0.0",
     "bcrypt": "^6.0.0",
@@ -45,7 +45,7 @@
     "dotenv": "^17.2.3",
     "ejs": "^3.1.10",
     "helmet": "^8.1.0",
-    "multer": "^2.0.2",
+    "multer": "^2.5.0",
     "pg": "^8.16.3",
     "reflect-metadata": "^0.2.2",
     "resend": "^6.4.2",
@@ -54,7 +54,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.36.0",
-    "@nestjs/cli": "^11.0.10",
+    "@nestjs/cli": "^11.0.24",
     "@nestjs/testing": "^11.1.6",
     "@types/bcrypt": "^6.0.0",
     "@types/compression": "^1.8.1",
@@ -108,5 +108,11 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "overrides": {
+    "body-parser": "^2.4.0",
+    "fast-uri": "^3.1.9",
+    "minimatch@>=7 <11.0.1": "^11.0.1",
+    "glob@>=9 <=14.0.1": "^14.0.2"
   }
 }
