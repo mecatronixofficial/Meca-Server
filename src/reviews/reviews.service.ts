@@ -13,9 +13,9 @@ export class ReviewsService {
     private readonly clients: ClientsService,
   ) {}
 
-  /** New reviews are auto-verified when the reviewer matches a known client email or company. */
-  async create(dto: CreateReviewDto) {
-    const is_verified = await this.clients.isKnownClient(dto.user_email, dto.company_name);
+  /** Public submissions require moderation: a claimed company or email is not proof of ownership. */
+  async create(dto: CreateReviewDto, trustedAdmin = false) {
+    const is_verified = trustedAdmin && await this.clients.isKnownClient(dto.user_email, dto.company_name);
     return this.reviews.save(this.reviews.create({ ...dto, is_verified }));
   }
 

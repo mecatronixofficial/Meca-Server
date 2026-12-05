@@ -36,7 +36,7 @@ export class CreateEnquiryDto {
   @Trim()
   @IsString()
   @IsNotEmpty({ message: 'Message is required' })
-  @MaxLength(1000)
+  @MaxLength(5000)
   message: string;
 }
 

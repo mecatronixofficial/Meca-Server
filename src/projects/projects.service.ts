@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { applySearch, ListQueryDto, ListResult, paginate } from '../common/pagination';
+import { contentSlug } from '../common/content-slug';
 import { Client } from '../clients/entities/client.entity';
 import { Work } from '../works/entities/work.entity';
 import { CreateProjectDto, UpdateProjectDto } from './dto/project.dto';
@@ -15,20 +16,34 @@ export class ProjectsService {
     @InjectRepository(Work) private readonly works: Repository<Work>,
   ) {}
 
+  /** Only slugs are exposed, allowing the public site to suppress curated fallbacks without exposing draft content. */
+  async publication() {
+    const [projects, works] = await Promise.all([
+      this.projects.find({ select: { project_name: true, is_active: true, work_id: true } }),
+      this.works.find({ where: { is_active: false }, select: { id: true, title: true, project_id: true } }),
+    ]);
+    const hiddenSlugs = new Set(projects.filter(project => !project.is_active).map(project => contentSlug(project.project_name)));
+    for (const work of works) {
+      if (!work.project_id && !projects.some(project => project.work_id === work.id)) hiddenSlugs.add(contentSlug(work.title));
+    }
+    return { hiddenSlugs: [...hiddenSlugs] };
+  }
+
   async create(dto: CreateProjectDto) {
     await this.assertReferences(dto);
     const saved = await this.projects.save(this.projects.create(dto));
     return this.findOne(saved.id);
   }
 
-  findAll(query: ListQueryDto): Promise<ListResult<Project>> {
-    const qb = this.withRelations().orderBy('p.createdAt', 'DESC');
+  findAll(query: ListQueryDto, includeHidden = true): Promise<ListResult<Project>> {
+    const qb = this.withRelations(includeHidden).orderBy('p.createdAt', 'DESC');
+    if (!includeHidden) qb.andWhere('p.is_active = :published', { published: true });
     return paginate(applySearch(qb, ['p.project_name', 'p.short_description', 'client.client_name'], query.search), query);
   }
 
-  async findOne(id: string) {
-    const project = await this.withRelations().where('p.id = :id', { id }).getOne();
-    if (!project) throw new NotFoundException('Project not found');
+  async findOne(id: string, includeHidden = true) {
+    const project = await this.withRelations(includeHidden).where('p.id = :id', { id }).getOne();
+    if (!project || (!includeHidden && !project.is_active)) throw new NotFoundException('Project not found');
     return project;
   }
 
@@ -47,12 +62,12 @@ export class ProjectsService {
   }
 
   /** Joins only public-safe client and work fields; client contact details are never exposed here. */
-  private withRelations() {
+  private withRelations(includeHidden = true) {
     return this.projects
       .createQueryBuilder('p')
       .leftJoin('p.client', 'client')
       .addSelect(['client.id', 'client.client_name', 'client.companies'])
-      .leftJoin('p.work', 'work')
+      .leftJoin('p.work', 'work', includeHidden ? undefined : 'work.is_active = :workPublished', { workPublished: true })
       .addSelect(['work.id', 'work.title']);
   }
 

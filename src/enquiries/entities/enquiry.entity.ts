@@ -16,7 +16,7 @@ export class Enquiry extends TimestampedEntity {
   @Column({ default: '' })
   company_name: string;
 
-  @Column({ type: 'varchar', length: 1000 })
+  @Column({ type: 'varchar', length: 5000 })
   message: string;
 
   @Index('enquiries_opened_idx')

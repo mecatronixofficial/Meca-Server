@@ -1,4 +1,8 @@
 import bcrypt from 'bcrypt';
+import { createHmac } from 'crypto';
+
+/** A signed token contains only a keyed fingerprint; changing the stored password revokes it. */
+export const credentialVersion = (hash: string, secret: string) => createHmac('sha256', secret).update('admin-credentials:' + hash).digest('base64url');
 
 export const PASSWORD_MIN_LENGTH = 8;
 export const DEFAULT_SALT_ROUNDS = 12;

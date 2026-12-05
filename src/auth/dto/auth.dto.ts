@@ -1,4 +1,4 @@
-import { IsEmail, IsNotEmpty, IsString, MinLength } from 'class-validator';
+import { IsByteLength, IsEmail, IsNotEmpty, IsString, MinLength } from 'class-validator';
 import { PASSWORD_MIN_LENGTH } from '../../common/passwords';
 import { TrimLower } from '../../common/transforms';
 
@@ -18,6 +18,7 @@ export class ChangePasswordDto {
   oldPassword: string;
 
   @IsString()
+  @IsByteLength(0, 72, { message: 'Use a shorter password (at most 72 UTF-8 bytes).' })
   @MinLength(PASSWORD_MIN_LENGTH, { message: `New password must be at least ${PASSWORD_MIN_LENGTH} characters` })
   newPassword: string;
 }
@@ -36,6 +37,7 @@ export class VerifyResetTokenDto {
 
 export class ResetPasswordDto extends VerifyResetTokenDto {
   @IsString()
+  @IsByteLength(0, 72, { message: 'Use a shorter password (at most 72 UTF-8 bytes).' })
   @MinLength(PASSWORD_MIN_LENGTH, { message: `New password must be at least ${PASSWORD_MIN_LENGTH} characters` })
   newPassword: string;
 }

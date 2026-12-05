@@ -23,12 +23,12 @@ export class AdminsService {
     await this.assertEmailFree(dto.email);
     const saved = await this.admins.save(this.admins.create({ ...dto, role: dto.role ?? AdminRole.ADMIN, password: await this.hash(dto.password) }));
 
-    // The welcome email contains the initial password so the new admin can sign in.
+    // Never send credentials in email. The administrator can set a private password through account recovery.
     await this.mail.trySend({
       to: saved.email,
       subject: 'Your Mecatronix Admin Account Has Been Created',
       template: 'newAdmin',
-      data: { name: saved.name, email: saved.email, phone: saved.phone, password: dto.password, role: saved.role, loginUrl: this.loginUrl() },
+      data: { name: saved.name, email: saved.email, role: saved.role, loginUrl: this.loginUrl(), resetUrl: `${this.urls.admin}/forgot-password` },
     });
     return this.findById(saved.id);
   }
@@ -70,7 +70,7 @@ export class AdminsService {
         to: admin.email,
         subject: 'Your Mecatronix Admin Password Has Been Updated',
         template: 'passwordUpdated',
-        data: { name: admin.name, email: admin.email, password, loginUrl: this.loginUrl() },
+        data: { name: admin.name, email: admin.email, loginUrl: this.loginUrl(), resetUrl: `${this.urls.admin}/forgot-password` },
       });
     }
     return this.findById(id);

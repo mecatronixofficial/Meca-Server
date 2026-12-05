@@ -8,12 +8,12 @@ const text = (value: unknown): string => (typeof value === 'string' ? value : ''
  * TLS settings for PostgreSQL.
  * - DB_SSL=false: plain connection.
  * - DB_SSL=true + DB_SSL_CA: verify the server against that CA (PEM text or a file path). Use this with Aiven's ca.pem.
- * - DB_SSL=true without a CA: encrypted but unverified (accepts self-signed certificates).
+ * - DB_SSL=true without a CA: verify against the system trust store. Custom/self-signed CAs must be configured explicitly.
  */
 export function postgresSsl(env: Env): false | { ca?: string; rejectUnauthorized: boolean } {
   if (text(env.DB_SSL) !== 'true') return false;
   const ca = text(env.DB_SSL_CA).trim();
-  if (!ca) return { rejectUnauthorized: false };
+  if (!ca) return { rejectUnauthorized: true };
   const pem = ca.includes('BEGIN CERTIFICATE') ? ca.replace(/\\n/g, '\n') : existsSync(ca) ? readFileSync(ca, 'utf8') : null;
   if (!pem) throw new Error('DB_SSL_CA must be PEM certificate text or a path to an existing file');
   return { ca: pem, rejectUnauthorized: true };

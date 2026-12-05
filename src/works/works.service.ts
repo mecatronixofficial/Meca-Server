@@ -19,8 +19,11 @@ export class WorksService {
     return this.findOne(saved.id);
   }
 
-  findAll(query: ListQueryDto): Promise<ListResult<Work>> {
+  findAll(query: ListQueryDto, includeHidden = true): Promise<ListResult<Work>> {
     const qb = this.withProject().orderBy('w.createdAt', 'DESC');
+    if (!includeHidden) qb.andWhere('w.is_active = :published', { published: true })
+      .andWhere('(project.id IS NULL OR project.is_active = :published)', { published: true })
+      .andWhere('NOT EXISTS (SELECT 1 FROM projects parent WHERE parent.work_id = w.id AND parent.is_active = false)');
     return paginate(applySearch(qb, ['w.title'], query.search), query);
   }
 

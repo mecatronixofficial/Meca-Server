@@ -13,12 +13,12 @@ import { ApiTags } from '@nestjs/swagger';
 export class ReviewsController {
   constructor(private readonly reviews: ReviewsService) {}
 
-  /** Public review form (website). 5 per 15 minutes per IP; known clients are verified automatically. */
+  /** Public review form: 5 per 15 minutes per IP. Anonymous submissions await moderation. */
   @Public()
   @Throttle({ default: { limit: 5, ttl: 15 * 60 * 1000 } })
   @Post('add')
-  async create(@Body() dto: CreateReviewDto) {
-    return ok('Review added successfully', await this.reviews.create(dto));
+  async create(@Body() dto: CreateReviewDto, @Req() request: Partial<AuthRequest>) {
+    return ok('Review added successfully', await this.reviews.create(dto, !!request.user));
   }
 
   /**

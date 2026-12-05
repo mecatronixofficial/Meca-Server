@@ -7,7 +7,7 @@ import { createHash, randomBytes } from 'crypto';
 import { MoreThan, Repository } from 'typeorm';
 import { Admin } from '../admins/entities/admin.entity';
 import { AuthUser } from '../common/guards/jwt-auth.guard';
-import { hashPassword, verifyPassword } from '../common/passwords';
+import { credentialVersion, hashPassword, verifyPassword } from '../common/passwords';
 import { MailService } from '../mail/mail.service';
 import { PasswordReset } from './entities/password-reset.entity';
 
@@ -30,7 +30,7 @@ export class AuthService {
     // Same message for unknown email and wrong password so accounts cannot be enumerated.
     if (!admin || !(await verifyPassword(password, admin.password))) throw new UnauthorizedException('Invalid account details.');
 
-    const payload: AuthUser = { id: admin.id, email: admin.email, role: admin.role };
+    const payload: AuthUser = { id: admin.id, email: admin.email, role: admin.role, credentialVersion: credentialVersion(admin.password, this.config.getOrThrow<string>('JWT_SECRET')) };
     const { password: _hidden, ...user } = admin;
     return { user: user as Admin, token: await this.jwt.signAsync(payload) };
   }
@@ -79,12 +79,20 @@ export class AuthService {
   }
 
   async resetPassword(token: string, newPassword: string): Promise<void> {
-    const record = await this.verifyResetToken(token);
-    const admin = await this.admins.findOneBy({ id: record.userId });
-    if (!admin) throw new BadRequestException('Invalid or expired reset link.');
-
-    await this.admins.update(admin.id, { password: await this.hash(newPassword) });
-    await this.resets.delete({ userId: admin.id });
+    // DELETE ... RETURNING consumes the token atomically. Concurrent requests cannot both use it.
+    // The password change and token consumption roll back together if either operation fails.
+    const admin = await this.resets.manager.transaction(async (manager) => {
+      const consumed = await manager.getRepository(PasswordReset).createQueryBuilder()
+        .delete().where('"tokenHash" = :hash AND "expiresAt" > :now', { hash: sha256(token), now: new Date() })
+        .returning('"userId"').execute();
+      const userId = (consumed.raw as Array<{ userId: string }>)[0]?.userId;
+      if (!userId) throw new BadRequestException('Invalid or expired reset link.');
+      const account = await manager.getRepository(Admin).findOneBy({ id: userId });
+      if (!account) throw new BadRequestException('Invalid or expired reset link.');
+      await manager.getRepository(Admin).update(account.id, { password: await this.hash(newPassword) });
+      await manager.getRepository(PasswordReset).delete({ userId: account.id });
+      return account;
+    });
     await this.mail.trySend({
       to: admin.email,
       subject: 'Password reset successful',

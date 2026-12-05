@@ -1,6 +1,7 @@
-import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Put, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Put, Query, Req } from '@nestjs/common';
 import { ok } from '../common/api-response';
 import { ListQueryDto } from '../common/pagination';
+import type { AuthRequest } from '../common/guards/jwt-auth.guard';
 import { Public } from '../common/decorators/auth.decorators';
 import { BannersService } from './banners.service';
 import { CreateBannerDto, UpdateBannerDto } from './dto/banner.dto';
@@ -18,8 +19,8 @@ export class BannersController {
 
   @Public()
   @Get('get')
-  async findAll(@Query() query: ListQueryDto) {
-    return ok('Banners fetched successfully', await this.banners.findAll(query));
+  async findAll(@Query() query: ListQueryDto, @Req() request: Partial<AuthRequest>) {
+    return ok('Banners fetched successfully', await this.banners.findAll(query, !!request.user));
   }
 
   @Get('get/:id')
