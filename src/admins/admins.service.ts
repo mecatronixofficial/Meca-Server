@@ -58,6 +58,7 @@ export class AdminsService {
       if (actor.role !== AdminRole.SUPERADMIN) throw new ForbiddenException('Only a superadmin can change roles.');
       if (admin.role === AdminRole.SUPERADMIN) await this.assertNotLastSuperadmin(admin.id);
     }
+    if (dto.permissions !== undefined && actor.role !== AdminRole.SUPERADMIN) throw new ForbiddenException('Only a superadmin can change page access.');
     if (dto.email && dto.email !== admin.email) await this.assertEmailFree(dto.email, admin.id);
 
     const { password, ...changes } = dto;

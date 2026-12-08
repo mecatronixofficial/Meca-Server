@@ -2,12 +2,13 @@ import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Put, Query, 
 import { ok } from '../common/api-response';
 import { ListQueryDto } from '../common/pagination';
 import type { AuthRequest } from '../common/guards/jwt-auth.guard';
-import { Public } from '../common/decorators/auth.decorators';
+import { Pages, Public } from '../common/decorators/auth.decorators';
 import { BannersService } from './banners.service';
 import { CreateBannerDto, UpdateBannerDto } from './dto/banner.dto';
 import { ApiTags } from '@nestjs/swagger';
 
 @ApiTags('Banners')
+@Pages(['banners'])
 @Controller('banner')
 export class BannersController {
   constructor(private readonly banners: BannersService) {}

@@ -148,23 +148,6 @@ describeIfDb('Mecatronix API (e2e)', () => {
     });
 
     it('rejects an invalid page size', () => request(server).get('/mec-api/review/all?limit=500').expect(400));
-
-    it('computes invoice totals on the server', async () => {
-      const res = await ownerAgent
-        .post('/mec-api/invoice/add')
-        .send({
-          invoiceNo: `INV-${run}`,
-          invoiceDate: '2026-10-24',
-          clientName: 'Acme',
-          items: [
-            { desc: 'Design', qty: 2, rate: 1500 },
-            { desc: '', qty: 1, rate: 1 },
-          ],
-        })
-        .expect(201);
-      expect(res.body.data.total).toBe(3000);
-      expect(res.body.data.items).toHaveLength(1);
-    });
   });
 
   describe('newsletter', () => {

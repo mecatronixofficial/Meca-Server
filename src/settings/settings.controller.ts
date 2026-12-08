@@ -2,7 +2,7 @@ import { Body, Controller, Get, Put } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
 import { ok } from '../common/api-response';
-import { Public } from '../common/decorators/auth.decorators';
+import { Pages, Public } from '../common/decorators/auth.decorators';
 import { ContactSettingsDto } from './dto/contact-settings.dto';
 import { MecaBoardDto } from './dto/meca-board.dto';
 import { TechStackDto } from './dto/tech-stack.dto';
@@ -26,6 +26,7 @@ export class SettingsController {
   }
 
   /** Replaces the contact details. */
+  @Pages(['contact'])
   @Put('contact')
   async saveContact(@Body() dto: ContactSettingsDto) {
     return ok('Contact details saved. The website will update in a few seconds.', await this.settings.saveContact(dto));
@@ -40,6 +41,7 @@ export class SettingsController {
   }
 
   /** Replaces the technology list. */
+  @Pages(['tech'])
   @Put('tech')
   async saveTech(@Body() dto: TechStackDto) {
     return ok('Technology list saved. The website will update in a few seconds.', await this.settings.saveTech(dto));
@@ -54,6 +56,7 @@ export class SettingsController {
   }
 
   /** Replaces MECA's board. */
+  @Pages(['meca-board'])
   @Put('meca-board')
   async saveMecaBoard(@Body() dto: MecaBoardDto) {
     return ok('Robot board saved. The website will update within a minute.', await this.settings.saveMecaBoard(dto));

@@ -1,12 +1,13 @@
 import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Put, Query } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { ok } from '../common/api-response';
-import { Public } from '../common/decorators/auth.decorators';
+import { Pages, Public } from '../common/decorators/auth.decorators';
 import { CreateEnquiryDto, EnquiryQueryDto, UpdateEnquiryDto } from './dto/enquiry.dto';
 import { EnquiriesService } from './enquiries.service';
 import { ApiTags } from '@nestjs/swagger';
 
 @ApiTags('Enquiries')
+@Pages(['enquiries'])
 @Controller('enquiry')
 export class EnquiriesController {
   constructor(private readonly enquiries: EnquiriesService) {}

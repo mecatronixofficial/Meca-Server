@@ -13,7 +13,8 @@ describe('PostgreSQL domain model', () => {
         'blogs',
         'clients',
         'enquiries',
-        'invoices',
+        'job_applications',
+        'job_openings',
         'newsletters',
         'password_resets',
         'projects',
@@ -24,7 +25,6 @@ describe('PostgreSQL domain model', () => {
         'thirukkural_chapters',
         'thirukkurals',
         'reviews',
-        'vouchers',
         'works',
       ].sort(),
     );

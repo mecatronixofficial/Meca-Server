@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Put, Query, Req } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { ok } from '../common/api-response';
-import { Public } from '../common/decorators/auth.decorators';
+import { Pages, Public } from '../common/decorators/auth.decorators';
 import type { AuthRequest } from '../common/guards/jwt-auth.guard';
 import { ListQueryDto } from '../common/pagination';
 import { CreateTeamMemberDto, UpdateTeamMemberDto } from './dto/team-member.dto';
@@ -9,6 +9,7 @@ import { TeamMember } from './entities/team-member.entity';
 import { TeamService } from './team.service';
 
 @ApiTags('Team')
+@Pages(['team'])
 @Controller('team')
 export class TeamController {
   constructor(private readonly team: TeamService) {}

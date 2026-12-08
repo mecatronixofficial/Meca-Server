@@ -19,7 +19,28 @@ import {
 import { Trim, TrimLower } from '../../common/transforms';
 
 /** Platforms the website has icons for. Keep in sync with Meca-UI src/components/ui/SocialIcon.tsx. */
-export const SOCIAL_PLATFORMS = ['linkedin', 'instagram', 'facebook', 'youtube', 'github', 'twitter'] as const;
+export const SOCIAL_PLATFORMS = [
+  'linkedin',
+  'instagram',
+  'facebook',
+  'youtube',
+  'whatsapp',
+  'twitter',
+  'github',
+  'telegram',
+  'threads',
+  'pinterest',
+  'tiktok',
+  'snapchat',
+  'discord',
+  'reddit',
+  'medium',
+  'behance',
+  'dribbble',
+  'vimeo',
+  'spotify',
+  'quora',
+] as const;
 export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number];
 
 export const BUSINESS_DAYS = ['Mon-Fri', 'Mon-Sat', 'Mon-Sun'] as const;

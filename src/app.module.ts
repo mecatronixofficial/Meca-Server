@@ -9,6 +9,7 @@ import { AdminsModule } from './admins/admins.module';
 import { AuthModule } from './auth/auth.module';
 import { BannersModule } from './banners/banners.module';
 import { TeamModule } from './team/team.module';
+import { CareersModule } from './careers/careers.module';
 import { BlogsModule } from './blogs/blogs.module';
 import { ClientsModule } from './clients/clients.module';
 import { CommonModule } from './common/common.module';
@@ -16,6 +17,7 @@ import { CommonModule } from './common/common.module';
 import { ApiExceptionFilter } from './common/filters/api-exception.filter';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
+import { PagesGuard } from './common/guards/pages.guard';
 import { SiteThrottlerGuard } from './common/guards/site-throttler.guard';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor';
 import { SiteRevalidateInterceptor } from './common/interceptors/site-revalidate.interceptor';
@@ -26,7 +28,6 @@ import { ENTITIES } from './database/entities';
 import { poolOptions, postgresSsl, postgresUrl } from './database/postgres-connection';
 import { EnquiriesModule } from './enquiries/enquiries.module';
 import { HealthController } from './health/health.controller';
-import { InvoicesModule } from './invoices/invoices.module';
 import { MailModule } from './mail/mail.module';
 import { NewslettersModule } from './newsletters/newsletters.module';
 import { PreviewsModule } from './previews/previews.module';
@@ -35,7 +36,6 @@ import { ReviewsModule } from './reviews/reviews.module';
 import { SettingsModule } from './settings/settings.module';
 import { StorageModule } from './storage/storage.module';
 import { ThirukkuralModule } from './thirukkural/thirukkural.module';
-import { VouchersModule } from './vouchers/vouchers.module';
 import { WorksModule } from './works/works.module';
 
 @Module({
@@ -90,10 +90,9 @@ import { WorksModule } from './works/works.module';
     WorksModule,
     BannersModule,
     TeamModule,
+    CareersModule,
     EnquiriesModule,
     NewslettersModule,
-    VouchersModule,
-    InvoicesModule,
     SettingsModule,
     ThirukkuralModule,
     DashboardModule,
@@ -106,6 +105,7 @@ import { WorksModule } from './works/works.module';
     { provide: APP_GUARD, useClass: SiteThrottlerGuard },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
+    { provide: APP_GUARD, useClass: PagesGuard },
 
     // Global exception filter
     { provide: APP_FILTER, useClass: ApiExceptionFilter },

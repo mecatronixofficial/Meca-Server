@@ -6,7 +6,7 @@ import { AppUrls } from '../common/app-urls';
 import { Public } from '../common/decorators/auth.decorators';
 import { NewslettersService } from './newsletters.service';
 
-/** HTML pages behind the unsubscribe link in newsletter and voucher emails. */
+/** HTML pages behind the unsubscribe link in newsletter emails. */
 @ApiExcludeController()
 @Public()
 @Controller('news/unsubscribe')

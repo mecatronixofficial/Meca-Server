@@ -1,0 +1,21 @@
+<%# Team notification for a new job application. Data: applicationId, role, name, email, phone, city, experience, noticePeriod, portfolioUrl, resumeUrl, coverLetter, timestamp, adminUrl %>
+<%- include('partials/header', { title: 'New application: ' + role, preheader: name + ' applied for ' + role, eyebrow: 'New Application' }) %>
+<h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;color:#0f172a;"><%= name %> applied for <%= role %></h1>
+<p style="margin:0 0 12px;">A new application came in from the Careers page. Reply to this email to contact the applicant directly.</p>
+<%- include('partials/details', { rows: [
+  ['Role', role],
+  ['Name', name],
+  ['Email', email],
+  ['Phone', phone],
+  ['City', city],
+  ['Experience', experience],
+  ['Notice period', noticePeriod],
+  ['Portfolio / LinkedIn', portfolioUrl],
+  ['CV', resumeUrl ? 'Attached (open in the admin panel)' : 'Not attached'],
+  ['Received', timestamp],
+  ['Reference', applicationId, true],
+] }) %>
+<p style="margin:20px 0 8px;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#64748b;">About them</p>
+<div style="padding:16px 18px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;font-size:15px;line-height:1.7;color:#0f172a;white-space:pre-wrap;"><%= coverLetter %></div>
+<% if (locals.adminUrl) { %><%- include('partials/button', { href: adminUrl, label: 'Review in admin panel' }) %><% } %>
+<%- include('partials/footer', { note: 'Sent automatically from the website Careers page.' }) %>

@@ -8,14 +8,14 @@ export const MAIL_TEMPLATES = [
   'adminDeleted',
   'enquiry',
   'enquiryUser',
-  'invoice',
+  'jobApplication',
+  'jobApplicationUser',
   'newAdmin',
   'newsletter',
   'passwordChanged',
   'passwordReset',
   'passwordSuccess',
   'passwordUpdated',
-  'voucher',
 ] as const;
 
 export type MailTemplate = (typeof MAIL_TEMPLATES)[number];

@@ -1,12 +1,13 @@
 import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Put, Query } from '@nestjs/common';
 import { ok } from '../common/api-response';
 import { ListQueryDto } from '../common/pagination';
-import { Public } from '../common/decorators/auth.decorators';
+import { Pages, Public } from '../common/decorators/auth.decorators';
 import { ClientsService } from './clients.service';
 import { CreateClientDto, UpdateClientDto } from './dto/client.dto';
 import { ApiTags } from '@nestjs/swagger';
 
 @ApiTags('Clients')
+@Pages(['clients'], { read: ['projects'] })
 @Controller('clients')
 export class ClientsController {
   constructor(private readonly clients: ClientsService) {}

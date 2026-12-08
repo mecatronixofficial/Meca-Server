@@ -1,5 +1,5 @@
 import { PartialType } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { ArrayMinSize, IsArray, IsBoolean, IsNotEmpty, IsOptional, IsString, MaxLength, ValidateNested } from 'class-validator';
 import { Trim } from '../../common/transforms';
 
@@ -31,6 +31,24 @@ export class CreateBlogDto {
   @ValidateNested({ each: true })
   @Type(() => BlogSectionDto)
   blog_descriptions?: BlogSectionDto[];
+
+  /** The admin sends null to clear it; stored as "". */
+  @IsOptional()
+  @Transform(({ value }) => (value === null ? '' : typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @MaxLength(60)
+  category?: string;
+
+  /** The admin sends null to clear it; stored as "". */
+  @IsOptional()
+  @Transform(({ value }) => (value === null ? '' : typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @MaxLength(60)
+  service?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  is_featured?: boolean;
 
   @IsOptional()
   @IsBoolean()
