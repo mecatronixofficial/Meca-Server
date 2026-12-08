@@ -1,5 +1,6 @@
 import { PartialType } from '@nestjs/swagger';
-import { IsByteLength, IsEmail, IsEnum, IsNotEmpty, IsOptional, IsString, Length, MinLength } from 'class-validator';
+import { ArrayUnique, IsArray, IsByteLength, IsEmail, IsEnum, IsIn, IsNotEmpty, IsOptional, IsString, Length, MinLength, ValidateIf } from 'class-validator';
+import { ADMIN_PAGES, type AdminPage } from '../../common/admin-pages';
 import { PASSWORD_MIN_LENGTH } from '../../common/passwords';
 import { Trim, TrimLower } from '../../common/transforms';
 import { AdminRole } from '../entities/admin.entity';
@@ -32,6 +33,14 @@ export class CreateAdminDto {
   @IsOptional()
   @IsEnum(AdminRole, { message: 'Role must be admin or superadmin' })
   role?: AdminRole;
+
+  /** Pages the admin may use; null gives every page. Only a superadmin can set this. */
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @IsArray()
+  @ArrayUnique()
+  @IsIn(ADMIN_PAGES, { each: true, message: 'Choose valid pages for page access' })
+  permissions?: AdminPage[] | null;
 }
 
 export class UpdateAdminDto extends PartialType(CreateAdminDto) {}

@@ -42,7 +42,7 @@ describe('MailService', () => {
   });
 
   it('adds an unsubscribe link to subscriber emails only', async () => {
-    expect(await service.render('voucher', MAIL_SAMPLES.voucher)).toContain('Unsubscribe');
+    expect(await service.render('newsletter', MAIL_SAMPLES.newsletter)).toContain('Unsubscribe');
     expect(await service.render('passwordReset', MAIL_SAMPLES.passwordReset)).not.toContain('Unsubscribe');
   });
 });

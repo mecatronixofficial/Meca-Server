@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Put, Query, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { ok } from '../common/api-response';
-import { Public } from '../common/decorators/auth.decorators';
+import { Pages, Public } from '../common/decorators/auth.decorators';
 import type { AuthRequest } from '../common/guards/jwt-auth.guard';
 import { CreateReviewDto, ReviewQueryDto, UpdateReviewDto } from './dto/review.dto';
 import { Review } from './entities/review.entity';
@@ -9,6 +9,7 @@ import { ReviewsService } from './reviews.service';
 import { ApiTags } from '@nestjs/swagger';
 
 @ApiTags('Reviews')
+@Pages(['reviews'])
 @Controller('review')
 export class ReviewsController {
   constructor(private readonly reviews: ReviewsService) {}

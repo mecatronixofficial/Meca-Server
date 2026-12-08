@@ -6,6 +6,7 @@ import { JwtService } from '@nestjs/jwt';
 import { Request } from 'express';
 import { DataSource } from 'typeorm';
 import { Admin, AdminRole } from '../../admins/entities/admin.entity';
+import type { AdminPage } from '../admin-pages';
 import { IS_PUBLIC_KEY } from '../decorators/auth.decorators';
 
 export const AUTH_COOKIE = 'admin_token';
@@ -14,6 +15,8 @@ export interface AuthUser {
   id: string;
   email: string;
   role: AdminRole;
+  /** Pages this admin may use; null means all. Set from the database on each request, never from the token. */
+  permissions?: AdminPage[] | null;
   credentialVersion?: string;
 }
 
@@ -64,12 +67,12 @@ export class JwtAuthGuard implements CanActivate {
       throw new UnauthorizedException(expired ? 'Session expired. Please log in again.' : 'Invalid authentication token.');
     }
 
-    const admin = await this.db.getRepository(Admin).findOne({ where: { id: payload.id }, select: { id: true, email: true, role: true, password: true } });
+    const admin = await this.db.getRepository(Admin).findOne({ where: { id: payload.id }, select: { id: true, email: true, role: true, password: true, permissions: true } });
     if (!admin) throw new UnauthorizedException('Account no longer exists. Please log in again.');
     if (payload.credentialVersion !== credentialVersion(admin.password, this.config.getOrThrow<string>('JWT_SECRET'))) {
       throw new UnauthorizedException('Your password changed. Please log in again.');
     }
-    request.user = { id: admin.id, email: admin.email, role: admin.role };
+    request.user = { id: admin.id, email: admin.email, role: admin.role, permissions: admin.permissions };
     return true;
   }
 }

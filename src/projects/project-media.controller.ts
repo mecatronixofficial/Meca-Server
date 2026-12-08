@@ -6,7 +6,7 @@ import { memoryStorage } from 'multer';
 import { Repository } from 'typeorm';
 import { AppUrls } from '../common/app-urls';
 import { ok } from '../common/api-response';
-import { CurrentUser, Public } from '../common/decorators/auth.decorators';
+import { CurrentUser, Pages, Public } from '../common/decorators/auth.decorators';
 import { ProjectsService } from './projects.service';
 import type { AuthRequest } from '../common/guards/jwt-auth.guard';
 import { AuthUser } from '../common/guards/jwt-auth.guard';
@@ -15,6 +15,7 @@ import { SaveProjectMediaDto } from './dto/project-media.dto';
 import { ProjectMedia } from './entities/project-media.entity';
 import { ProjectUploadGuard, uploadTicket } from './project-upload.guard';
 
+@Pages(['projects'])
 @Controller('project')
 export class ProjectMediaController {
   constructor(

@@ -2,12 +2,14 @@ import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Put, Query, 
 import { ok } from '../common/api-response';
 import { ListQueryDto } from '../common/pagination';
 import type { AuthRequest } from '../common/guards/jwt-auth.guard';
-import { Public } from '../common/decorators/auth.decorators';
+import { Pages, Public } from '../common/decorators/auth.decorators';
 import { CreateWorkDto, UpdateWorkDto } from './dto/work.dto';
 import { WorksService } from './works.service';
 import { ApiTags } from '@nestjs/swagger';
 
 @ApiTags('Works')
+/** Legacy case studies; the admin now edits case-study sections on the project (Our works). */
+@Pages(['projects'])
 @Controller('work')
 export class WorksController {
   constructor(private readonly works: WorksService) {}

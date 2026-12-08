@@ -1,7 +1,7 @@
 ﻿import { Type } from 'class-transformer';
 import { ArrayMaxSize, IsArray, IsOptional, IsString, IsUrl, MaxLength, ValidateNested } from 'class-validator';
 
-class ScreenshotDto {
+export class ScreenshotDto {
   @IsUrl({ protocols: ['http', 'https'], require_protocol: true, require_tld: false })
   src: string;
 
@@ -10,7 +10,7 @@ class ScreenshotDto {
   alt: string;
 }
 
-class VideoDto {
+export class VideoDto {
   @IsUrl({ protocols: ['http', 'https'], require_protocol: true, require_tld: false })
   src: string;
 

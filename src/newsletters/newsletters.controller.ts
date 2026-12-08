@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, Post, Query } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { ok } from '../common/api-response';
-import { Public } from '../common/decorators/auth.decorators';
+import { Pages, Public } from '../common/decorators/auth.decorators';
 import { DeleteManyDto } from '../common/dto/delete-many.dto';
 import { ListQueryDto } from '../common/pagination';
 import { SubscribeDto } from './dto/newsletter.dto';
@@ -9,6 +9,7 @@ import { NewslettersService } from './newsletters.service';
 import { ApiTags } from '@nestjs/swagger';
 
 @ApiTags('Newsletter')
+@Pages(['subscribers'])
 @Controller('news')
 export class NewslettersController {
   constructor(private readonly newsletters: NewslettersService) {}

@@ -3,11 +3,12 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { SkipThrottle, Throttle } from '@nestjs/throttler';
 import { ok } from '../common/api-response';
-import { Public } from '../common/decorators/auth.decorators';
+import { Pages, Public } from '../common/decorators/auth.decorators';
 import { CreateSitePreviewDto, PREVIEW_INDUSTRIES, SitePreviewQueryDto, UpdateSitePreviewDto } from './dto/site-preview.dto';
 import { PreviewsService } from './previews.service';
 
 @ApiTags('Website previews')
+@Pages(['previews'])
 @Controller('previews')
 export class PreviewsController {
   constructor(private readonly previews: PreviewsService) {}
