@@ -20,14 +20,16 @@ export function postgresSsl(env: Env): false | { ca?: string; rejectUnauthorized
 }
 
 /**
- * node-postgres pool settings. On serverless hosts (Vercel) every warm instance keeps its own
- * pool, and small managed databases (e.g. Aiven's ~20 connections) run out quickly: keep each
- * pool to a few connections and release idle ones fast so frozen instances don't hold them.
+ * node-postgres pool settings. On serverless hosts (Vercel) every concurrent request can start its
+ * own instance with its own pool, and frozen instances keep their connections open. Small managed
+ * databases (e.g. Aiven's ~20 connections) then run out after a couple of page loads, so each
+ * instance (which serves one request at a time) gets a single connection.
  */
-export function poolOptions(limit: number, serverless: boolean) {
+export function poolOptions(limit: number | string, serverless: boolean) {
+  const max = Math.max(1, Number(limit) || 10);
   return serverless
-    ? { max: Math.min(limit, 3), connectionTimeoutMillis: 10_000, idleTimeoutMillis: 5_000, allowExitOnIdle: true }
-    : { max: limit, connectionTimeoutMillis: 5_000, idleTimeoutMillis: 30_000 };
+    ? { max: 1, connectionTimeoutMillis: 10_000, idleTimeoutMillis: 5_000, allowExitOnIdle: true }
+    : { max, connectionTimeoutMillis: 5_000, idleTimeoutMillis: 30_000 };
 }
 
 /** Removes `sslmode`/`ssl*` URL params, which would otherwise override the explicit TLS settings above. */
