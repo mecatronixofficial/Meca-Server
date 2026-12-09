@@ -8,7 +8,7 @@ describe('DashboardService', () => {
       const aliases = [...sql.matchAll(/AS "(c\d+)"/g)].map((match) => match[1]);
       // Every total is 10 and every "matching" count is 4.
       const row = Object.fromEntries(aliases.map((alias, index) => [alias, sql.split(', (')[index]?.includes('WHERE') ? 4 : 10]));
-      expect(params).toEqual([true, true, AdminRole.SUPERADMIN, true]);
+      expect(params).toEqual([true, true, AdminRole.SUPERADMIN, true, true, 'new', true]);
       return Promise.resolve([row]);
     });
     const db = {
@@ -29,5 +29,8 @@ describe('DashboardService', () => {
     expect(stats.enquiries).toEqual({ opened: 4, unopened: 6, total: 10 });
     expect(stats.admins).toEqual({ superadmin: 4, admin: 6, total: 10 });
     expect(stats.previews).toEqual({ contacted: 4, uncontacted: 6, total: 10 });
+    expect(stats.careers).toEqual({ active: 4, hidden: 6, total: 10 });
+    expect(stats.applications).toEqual({ new: 4, reviewed: 6, total: 10 });
+    expect(stats.team).toEqual({ active: 4, hidden: 6, total: 10 });
   });
 });

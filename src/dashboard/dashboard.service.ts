@@ -3,12 +3,15 @@ import { DataSource, EntityTarget, ObjectLiteral } from 'typeorm';
 import { Admin, AdminRole } from '../admins/entities/admin.entity';
 import { Banner } from '../banners/entities/banner.entity';
 import { Blog } from '../blogs/entities/blog.entity';
+import { JobApplication } from '../careers/entities/job-application.entity';
+import { JobOpening } from '../careers/entities/job-opening.entity';
 import { Client } from '../clients/entities/client.entity';
 import { Enquiry } from '../enquiries/entities/enquiry.entity';
 import { Newsletter } from '../newsletters/entities/newsletter.entity';
 import { Project } from '../projects/entities/project.entity';
 import { SitePreview } from '../previews/entities/site-preview.entity';
 import { Review } from '../reviews/entities/review.entity';
+import { TeamMember } from '../team/entities/team-member.entity';
 import { Work } from '../works/entities/work.entity';
 
 type Split<Y extends string, N extends string> = Record<Y | N | 'total', number>;
@@ -19,7 +22,7 @@ export class DashboardService {
 
   /**
    * Every dashboard count in one round trip. The admin shell reloads these on each navigation
-   * (sidebar badges), so 16 separate queries per page view would tie up a small connection pool.
+   * (sidebar badges), so 20 separate queries per page view would tie up a small connection pool.
    */
   async stats() {
     const counts = new CountQuery(this.db);
@@ -33,6 +36,9 @@ export class DashboardService {
     const enquiries = counts.split(Enquiry, 'is_opened', true, 'opened', 'unopened');
     const admins = counts.split(Admin, 'role', AdminRole.SUPERADMIN, 'superadmin', 'admin');
     const previews = counts.split(SitePreview, 'is_contacted', true, 'contacted', 'uncontacted');
+    const careers = counts.split(JobOpening, 'is_active', true, 'active', 'hidden');
+    const applications = counts.split(JobApplication, 'status', 'new', 'new', 'reviewed');
+    const team = counts.split(TeamMember, 'is_active', true, 'active', 'hidden');
     await counts.run();
 
     return {
@@ -46,6 +52,9 @@ export class DashboardService {
       subscribers: subscribers(),
       admins: admins(),
       previews: previews(),
+      careers: careers(),
+      applications: applications(),
+      team: team(),
     };
   }
 }
