@@ -71,6 +71,8 @@ import { WorksModule } from './works/works.module';
           config.get('NODE_ENV') !== 'production',
         logging: config.get('DB_LOGGING') === 'true',
         extra: poolOptions(config.get<number>('DATABASE_CONNECTION_LIMIT') ?? 10, !!process.env.VERCEL),
+        // Serverless: fail fast instead of holding the function (and a connection attempt) for ~30s.
+        ...(process.env.VERCEL ? { retryAttempts: 1, retryDelay: 1_000 } : {}),
       }),
     }),
 
