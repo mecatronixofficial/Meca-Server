@@ -12,6 +12,27 @@ const URLS = [
 /** Reads an env value as text; non-scalar values count as empty. */
 const text = (value: unknown): string => (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean' ? String(value) : '');
 
+const isValidUrl = (value: string): boolean => {
+  try {
+    new URL(value);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Cleans up common mistakes in hosting dashboards (e.g. Vercel): surrounding quotes,
+ * stray whitespace, and web URLs entered without a scheme ("api.example.com").
+ */
+function normalizeUrl(key: string, raw: string): string {
+  let value = raw.trim().replace(/^(['"])(.*)\1$/, '$2').trim();
+  if (value && key !== 'DATABASE_URL' && !/^[a-z][a-z0-9+.-]*:\/\//i.test(value)) {
+    value = `${/^(localhost|127\.0\.0\.1)(:|\/|$)/i.test(value) ? 'http' : 'https'}://${value}`;
+  }
+  return value;
+}
+
 const INTEGER_DEFAULTS: Record<string, number> = {
   PORT: 5000,
   COOKIE_MAX_AGE_MS: 3_600_000,
@@ -31,13 +52,17 @@ export function validateEnvironment(input: Record<string, unknown>): Record<stri
   if (text(env.JWT_SECRET).length < 32) throw new Error('JWT_SECRET must contain at least 32 characters');
 
   for (const key of URLS) {
-    const value = text(env[key]).trim();
+    const value = normalizeUrl(key, text(env[key]));
     if (!value) continue;
-    try {
-      new URL(value);
-    } catch {
-      throw new Error(`${key} must be a valid URL`);
+    if (isValidUrl(value)) {
+      env[key] = value;
+      continue;
     }
+    const hint = `${key} must be a valid URL such as https://example.com (check the value in your hosting environment settings)`;
+    if ((REQUIRED as readonly string[]).includes(key)) throw new Error(hint);
+    // An optional URL should not take the whole API down: warn and treat it as unset.
+    console.warn(`[environment] Ignoring ${key}: ${hint}`);
+    env[key] = '';
   }
 
   for (const [key, fallback] of Object.entries(INTEGER_DEFAULTS)) {
